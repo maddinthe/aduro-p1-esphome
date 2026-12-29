@@ -22,7 +22,7 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 
 ## Entitäten
 
-Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leistungsstufe eingestellt, Leistungsstufe aktuell, Drehzahl Rauchgasgebläse. Neue Werte kommen alle 20 Sekunden.
+Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leistungsstufe eingestellt, Leistungsstufe aktuell, Drehzahl Rauchgasgebläse. Dazu zwei Regler: „Solltemperatur einstellen“ (15 bis 25 °C) und „Leistungsstufe einstellen“ (1 bis 3). Sie wirken nur bei Status „Aus“ oder „Betrieb“ und zeigen immer den aus dem Ofen gelesenen Wert. Neue Werte kommen alle 20 Sekunden.
 
 ## Loslegen
 

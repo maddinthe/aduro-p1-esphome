@@ -157,6 +157,33 @@ sensor:
     accuracy_decimals: 0
     update_interval: never
 
+# Regler in Home Assistant. Sie zeigen immer den zuletzt aus dem Ofen gelesenen Wert.
+number:
+  - platform: template
+    id: regler_soll
+    name: Solltemperatur einstellen
+    icon: mdi:thermostat
+    unit_of_measurement: "°C"
+    device_class: temperature
+    min_value: 15
+    max_value: 25
+    step: 1
+    mode: slider
+    update_interval: never
+    set_action:
+      - lambda: id(soll_neu) = (int) lroundf(x);
+  - platform: template
+    id: regler_leistung
+    name: Leistungsstufe einstellen
+    icon: mdi:fire-circle
+    min_value: 1
+    max_value: 3
+    step: 1
+    mode: slider
+    update_interval: never
+    set_action:
+      - lambda: id(leistung_neu) = (int) lroundf(x);
+
 # Alle 20 s eine Runde: 7 Werte, dann der Displaytext (16 Zeichen) mindestens zweimal.
 # Sind beide Durchgaenge gleich, gilt der Text. Sonst wechselt der Ofen gerade zwischen
 # zwei Texten: Dann auf den Wechsel warten, sofort lesen, kontrollieren und beide
@@ -226,6 +253,7 @@ interval:
                            v >= (temp ? 15 : 1) && v <= (temp ? 25 : 3);
             if (!allowed) {
               ESP_LOGW("ofen", "%02X:%02X: %d nicht geschrieben (Status %d, bisher %d)", area, addr, v, st, before);
+              if (!power && before >= 0) (temp ? id(regler_soll) : id(regler_leistung))->publish_state(before);
             } else {
               uint8_t junk;
               while (id(ofen_uart).available()) id(ofen_uart).read_byte(&junk);
@@ -336,6 +364,8 @@ interval:
               id(ofen_rauchgas).publish_state(NAN);
               id(ofen_soll).publish_state(NAN);
               id(ofen_leistung_soll).publish_state(NAN);
+              id(regler_soll).publish_state(NAN);
+              id(regler_leistung).publish_state(NAN);
               id(ofen_leistung_ist).publish_state(NAN);
               id(ofen_drehzahl).publish_state(NAN);
             }
@@ -355,8 +385,14 @@ interval:
           }
           if (val[1] >= 0) id(ofen_raum).publish_state(val[1] / 2.0f);
           if (val[2] >= 0) id(ofen_rauchgas).publish_state(val[2]);
-          if (val[3] >= 0) id(ofen_soll).publish_state(val[3]);
-          if (val[4] >= 0) id(ofen_leistung_soll).publish_state(val[4]);
+          if (val[3] >= 0) {
+            id(ofen_soll).publish_state(val[3]);
+            id(regler_soll).publish_state(val[3]);
+          }
+          if (val[4] >= 0) {
+            id(ofen_leistung_soll).publish_state(val[4]);
+            id(regler_leistung).publish_state(val[4]);
+          }
           if (val[5] >= 0) id(ofen_leistung_ist).publish_state(val[5]);
           if (val[6] >= 0) id(ofen_drehzahl).publish_state(val[6] == 0 ? 0 : val[6] * 10 + 250);
           // Messwertanzeige beim Halten von Taste 2 ("V1-0 V2-0") nicht melden
