@@ -1,0 +1,194 @@
+# Aduro P1 (Steuerung Micronova N100) per ESP32 auslesen.
+# Sendet ausschließlich Leseanfragen (0x00 = RAM lesen, 0x20 = EEPROM lesen).
+#
+# Eigene Abfrage statt des ESPHome-Bausteins "micronova": Der gibt den Empfang
+# nach dem Senden vermutlich zu spät frei, am P1 kamen dadurch Antworten
+# unvollständig an. Hier bleibt der Empfang immer an, das eigene Echo wird
+# mitgelesen und geprüft.
+
+esphome:
+  name: pelletofen
+  friendly_name: Pelletofen
+
+esp32:
+  variant: esp32
+
+logger:
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret pelletofen_api_key
+
+ota:
+  - platform: esphome
+    password: !secret pelletofen_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: Pelletofen Fallback Hotspot
+    password: !secret pelletofen_ap_password
+
+captive_portal:
+
+uart:
+  id: ofen_uart
+  tx_pin: GPIO26
+  rx_pin:
+    number: GPIO25
+    mode:
+      input: true
+      pullup: true   # zusätzlich 10 kOhm nach 3,3 V bestücken
+  baud_rate: 1200
+  data_bits: 8
+  parity: NONE
+  stop_bits: 2
+
+text_sensor:
+  - platform: template
+    id: ofen_status
+    name: Status
+    icon: mdi:fire
+    update_interval: never
+  - platform: template
+    id: ofen_display
+    name: Displaymeldung
+    icon: mdi:message-text
+    update_interval: never
+
+sensor:
+  - platform: template
+    id: ofen_raum
+    name: Raumtemperatur
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+  - platform: template
+    id: ofen_rauchgas
+    name: Rauchgastemperatur
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    id: ofen_soll
+    name: Solltemperatur
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    id: ofen_leistung_soll
+    name: Leistungsstufe eingestellt
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    id: ofen_leistung_ist
+    name: Leistungsstufe aktuell
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    id: ofen_drehzahl
+    name: Drehzahl Rauchgasgebläse
+    unit_of_measurement: RPM
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+  # Zweiter Kandidat für die Drehzahl, Rohwert; nach dem Vergleich im Betrieb entfernen
+  - platform: template
+    id: ofen_kandidat_42
+    name: Drehzahl Kandidat 42
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+
+# Alle 20 s eine Runde: 8 Werte und 16 Zeichen Displaytext, je Anfrage 150 ms
+interval:
+  - interval: 150ms
+    then:
+      - lambda: |-
+          static const uint8_t REQ[8][2] = {{0x00, 0x21}, {0x00, 0x01}, {0x00, 0x5A}, {0x20, 0x7D},
+                                            {0x20, 0x7F}, {0x00, 0x34}, {0x00, 0x37}, {0x00, 0x42}};
+          static const int N = 24;  // 8 Werte + 16 Zeichen ab RAM 0x87
+          static int pos = N;
+          static int16_t val[24];
+          static uint32_t start = 0;
+          static int failed = 0;
+          auto loc = [](int p) -> uint8_t { return p < 8 ? REQ[p][0] : 0x00; };
+          auto adr = [](int p) -> uint8_t { return p < 8 ? REQ[p][1] : 0x87 + (p - 8); };
+
+          if (pos >= N) {
+            if (start != 0 && millis() - start < 20000) return;
+            start = millis();
+            pos = -1;
+          } else {
+            // Antwort: 2 Byte eigenes Echo, Prüfsumme, Wert
+            uint8_t b[8];
+            int n = 0;
+            while (id(ofen_uart).available() && n < 8) id(ofen_uart).read_byte(&b[n++]);
+            uint8_t l = loc(pos), a = adr(pos);
+            val[pos] = -1;
+            if (n == 4 && b[0] == l && b[1] == a && b[2] == (uint8_t) (l + a + b[3])) {
+              val[pos] = b[3];
+            } else {
+              ESP_LOGW("ofen", "Keine gueltige Antwort auf %02X:%02X (%d Byte)", l, a, n);
+            }
+          }
+          pos++;
+          if (pos < N) {
+            uint8_t junk;
+            while (id(ofen_uart).available()) id(ofen_uart).read_byte(&junk);
+            uint8_t req[2] = {loc(pos), adr(pos)};
+            id(ofen_uart).write_array(req, 2);
+            return;
+          }
+
+          // Runde fertig: auswerten
+          int ok = 0;
+          for (int i = 0; i < N; i++) if (val[i] >= 0) ok++;
+          ESP_LOGD("ofen", "Runde: %d von %d Antworten gueltig", ok, N);
+          if (ok == 0) {
+            if (++failed == 3) {
+              id(ofen_status).publish_state("Keine Verbindung");
+              id(ofen_display).publish_state("");
+              id(ofen_raum).publish_state(NAN);
+              id(ofen_rauchgas).publish_state(NAN);
+              id(ofen_soll).publish_state(NAN);
+              id(ofen_leistung_soll).publish_state(NAN);
+              id(ofen_leistung_ist).publish_state(NAN);
+              id(ofen_drehzahl).publish_state(NAN);
+              id(ofen_kandidat_42).publish_state(NAN);
+            }
+            return;
+          }
+          failed = 0;
+          static const char *const STATES[] = {"Aus", "Start", "Pellets laden", "Zündung", "Betrieb",
+                                               "Brennschale reinigen", "Endreinigung", "Standby",
+                                               "Alarm: keine Pellets", "Alarm: keine Zündung", "Alarm"};
+          if (val[0] >= 0) {
+            if (val[0] <= 10) id(ofen_status).publish_state(STATES[val[0]]);
+            else id(ofen_status).publish_state("Unbekannt (" + std::to_string(val[0]) + ")");
+          }
+          if (val[1] >= 0) id(ofen_raum).publish_state(val[1] / 2.0f);
+          if (val[2] >= 0) id(ofen_rauchgas).publish_state(val[2]);
+          if (val[3] >= 0) id(ofen_soll).publish_state(val[3]);
+          if (val[4] >= 0) id(ofen_leistung_soll).publish_state(val[4]);
+          if (val[5] >= 0) id(ofen_leistung_ist).publish_state(val[5]);
+          if (val[6] >= 0) id(ofen_drehzahl).publish_state(val[6] == 0 ? 0 : val[6] * 10 + 250);
+          if (val[7] >= 0) id(ofen_kandidat_42).publish_state(val[7]);
+          std::string text;
+          bool complete = true;
+          for (int i = 8; i < N; i++) {
+            if (val[i] < 0) complete = false;
+            else text += (val[i] >= 0x20 && val[i] < 0x7F) ? (char) val[i] : ' ';
+          }
+          if (complete) {
+            while (!text.empty() && text.back() == ' ') text.pop_back();
+            id(ofen_display).publish_state(text);
+          }
