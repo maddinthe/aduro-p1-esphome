@@ -22,13 +22,18 @@ logger:
   level: DEBUG
 
 # Aendert nur Solltemperatur (EEPROM 0x7D, 15 bis 25 Grad) und Leistungsstufe
-# (EEPROM 0x7F, 1 bis 3), nur auf ausdruecklichen Aufruf und nur bei ausgeschaltetem Ofen,
+# (EEPROM 0x7F, 1 bis 3), nur auf ausdruecklichen Aufruf und nur bei Status Aus oder Betrieb,
 # ein Versuch ohne Wiederholung.
 globals:
   - id: soll_neu
     type: int
     initial_value: '-1'
   - id: leistung_neu
+    type: int
+    initial_value: '-1'
+  # Schalten ueber RAM 0x21: 1 = Start (nur bei Status Aus), 6 = Endreinigung (nur wenn der
+  # Ofen laeuft). Nie 0 schreiben, das koennte ihn ohne Nachlauf abschalten.
+  - id: schalten_neu
     type: int
     initial_value: '-1'
 
@@ -44,6 +49,12 @@ api:
         stufe: int
       then:
         - lambda: id(leistung_neu) = stufe;
+    - action: ofen_einschalten
+      then:
+        - lambda: id(schalten_neu) = 1;
+    - action: ofen_ausschalten
+      then:
+        - lambda: id(schalten_neu) = 6;
   encryption:
     key: !secret pelletofen_api_key
 
@@ -197,21 +208,29 @@ interval:
             start = 0;  // sofort neue Runde, liest den Wert zurueck
             return;
           }
-          if (phase < 0 && start != 0 && (id(soll_neu) >= 0 || id(leistung_neu) >= 0) && millis() - sent >= 50) {
-            const bool temp = id(soll_neu) >= 0;
-            const int v = temp ? id(soll_neu) : id(leistung_neu);
-            const int before = temp ? val[3] : val[4];
-            const uint8_t addr = temp ? 0x7D : 0x7F;
-            const int low = temp ? 15 : 1, high = temp ? 25 : 3;
-            if (temp) id(soll_neu) = -1;
-            else id(leistung_neu) = -1;
-            if (val[0] != 0 || before < 0 || v < low || v > high || v == before) {
-              ESP_LOGW("ofen", "%02X: %d nicht geschrieben (Status %d, bisher %d)", addr, v, val[0], before);
+          if (phase < 0 && start != 0 && millis() - sent >= 50 &&
+              (id(schalten_neu) >= 0 || id(soll_neu) >= 0 || id(leistung_neu) >= 0)) {
+            // Schalten hat Vorrang. Der Status stammt aus der letzten Runde, hoechstens 20 s alt.
+            const int st = val[0];
+            const bool power = id(schalten_neu) >= 0;
+            const bool temp = !power && id(soll_neu) >= 0;
+            int &wanted = power ? id(schalten_neu) : temp ? id(soll_neu) : id(leistung_neu);
+            const int v = wanted;
+            wanted = -1;
+            const int before = power ? st : temp ? val[3] : val[4];
+            const uint8_t area = power ? 0x80 : 0xA0;
+            const uint8_t addr = power ? 0x21 : temp ? 0x7D : 0x7F;
+            bool allowed;
+            if (power) allowed = v == 1 ? st == 0 : v == 6 && ((st >= 1 && st <= 5) || st == 7);
+            else allowed = (st == 0 || st == 4) && before >= 0 && v != before &&
+                           v >= (temp ? 15 : 1) && v <= (temp ? 25 : 3);
+            if (!allowed) {
+              ESP_LOGW("ofen", "%02X:%02X: %d nicht geschrieben (Status %d, bisher %d)", area, addr, v, st, before);
             } else {
               uint8_t junk;
               while (id(ofen_uart).available()) id(ofen_uart).read_byte(&junk);
-              uint8_t w[4] = {0xA0, addr, (uint8_t) v, (uint8_t) (0xA0 + addr + v)};
-              ESP_LOGI("ofen", "Schreibe %02X: %d, bisher %d", addr, v, before);
+              uint8_t w[4] = {area, addr, (uint8_t) v, (uint8_t) (area + addr + v)};
+              ESP_LOGI("ofen", "Schreibe %02X:%02X: %d, bisher %d", area, addr, v, before);
               id(ofen_uart).write_array(w, 4);
               sent = millis();
               writing = true;

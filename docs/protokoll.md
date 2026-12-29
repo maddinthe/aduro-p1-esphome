@@ -53,4 +53,15 @@ Ein Schreibbefehl besteht aus vier Byte: Speicherbereich plus 0x80, Adresse, Wer
 
 Der P1 hat das Schreiben von Solltemperatur und Leistungsstufe am 29.12.2026 angenommen, zurückgelesener Wert und Display stimmten überein. Geprüft wurde nur bei ausgeschaltetem Ofen.
 
-In Home Assistant gibt es dafür die Aktionen `esphome.pelletofen_solltemperatur_schreiben` (15 bis 25 °C) und `esphome.pelletofen_leistungsstufe_schreiben` (Stufe 1 bis 3). Beide schreiben nur bei Status „Aus“, nur bei geändertem Wert und ohne Wiederholung. Danach liest der ESP32 sofort zurück.
+In Home Assistant gibt es dafür die Aktionen `esphome.pelletofen_solltemperatur_schreiben` (15 bis 25 °C) und `esphome.pelletofen_leistungsstufe_schreiben` (Stufe 1 bis 3). Beide schreiben nur bei Status „Aus“ oder „Betrieb“, nur bei geändertem Wert und ohne Wiederholung. Danach liest der ESP32 sofort zurück.
+
+### Ein- und Ausschalten (noch nicht getestet)
+
+Geschaltet wird über RAM 0x21, wie im ESPHome-Baustein und bei [eni23](https://github.com/eni23/micronova-controller):
+
+| Wert | Wirkung | Bedingung in der Konfiguration |
+|---|---|---|
+| 0x01 | Start | nur bei Status „Aus“ |
+| 0x06 | Endreinigung, danach Aus | nur bei Status 1 bis 5 oder 7 |
+
+0x00 („force off“ bei eni23) sendet die Konfiguration nie, weil der Ofen dabei vermutlich ohne Nachlauf abschaltet. Die Aktionen heißen `esphome.pelletofen_ofen_einschalten` und `esphome.pelletofen_ofen_ausschalten`.
