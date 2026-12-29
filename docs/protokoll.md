@@ -31,11 +31,13 @@
 | 3 | Flamme erkannt | FIRE PRESENT |
 | 4 | Betrieb | WORK |
 | 5 | Brennschale reinigen | noch nicht beobachtet |
-| 6 | Endreinigung | noch nicht beobachtet |
+| 6 | Endreinigung | FINAL CLEANING |
 | 7 | Standby | noch nicht beobachtet |
 | 8 bis 10 | Alarme | noch nicht beobachtet |
 
-Die Werte 5 bis 10 stammen von anderen Micronova-Öfen.
+Die Werte 5 und 7 bis 10 stammen von anderen Micronova-Öfen.
+
+Beim Ausschalten am 29.12.2026 folgte auf „Betrieb“ direkt die Endreinigung. Sie dauerte knapp 28 Minuten, das Gebläse lief dabei mit rund 2500 U/min. Danach stand der Ofen auf „Aus“. Die aktuelle Leistungsstufe blieb auch nach dem Ausschalten auf 2, sie sagt also nur im Betrieb etwas aus.
 
 ## Displaytext
 
