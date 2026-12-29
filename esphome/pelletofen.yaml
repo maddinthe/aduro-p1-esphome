@@ -100,59 +100,136 @@ sensor:
     state_class: measurement
     accuracy_decimals: 0
     update_interval: never
-  # Zweiter Kandidat für die Drehzahl, Rohwert; nach dem Vergleich im Betrieb entfernen
-  - platform: template
-    id: ofen_kandidat_42
-    name: Drehzahl Kandidat 42
-    entity_category: diagnostic
-    accuracy_decimals: 0
-    update_interval: never
 
-# Alle 20 s eine Runde: 8 Werte und 16 Zeichen Displaytext, je Anfrage 150 ms
+# Alle 20 s eine Runde: 7 Werte, dann der Displaytext (16 Zeichen) mindestens zweimal.
+# Sind beide Durchgaenge gleich, gilt der Text. Sonst wechselt der Ofen gerade zwischen
+# zwei Texten: Dann auf den Wechsel warten, sofort lesen, kontrollieren und beide
+# Texte zusammen melden ("FLAME WAIT / PELLET LOAD").
 interval:
-  - interval: 150ms
+  - interval: 10ms
     then:
       - lambda: |-
-          static const uint8_t REQ[8][2] = {{0x00, 0x21}, {0x00, 0x01}, {0x00, 0x5A}, {0x20, 0x7D},
-                                            {0x20, 0x7F}, {0x00, 0x34}, {0x00, 0x37}, {0x00, 0x42}};
-          static const int N = 24;  // 8 Werte + 16 Zeichen ab RAM 0x87
-          static int pos = N;
-          static int16_t val[24];
+          static const uint8_t REQ[7][2] = {{0x00, 0x21}, {0x00, 0x01}, {0x00, 0x5A}, {0x20, 0x7D},
+                                            {0x20, 0x7F}, {0x00, 0x34}, {0x00, 0x37}};
+          static const int V = 7;       // Anzahl Werte
+          static const int N = V + 16;  // dazu 16 Zeichen ab RAM 0x87
+          // -1 Pause, 0 Werte und Text, 1 Text zum Vergleich, 2 auf Textwechsel warten,
+          // 3 Text lesen, 4 Kontrolle, ob er noch steht
+          static int phase = -1;
+          static int pos = 0, key = 0, found = 0, tries = 0;
+          static int16_t last = -1;
+          static uint32_t poll_start = 0;
+          static std::string texts[2];
+          static bool waiting = false;
+          static int16_t val[N];
+          static int16_t alt[16];
           static uint32_t start = 0;
+          static uint32_t sent = 0;
           static int failed = 0;
-          auto loc = [](int p) -> uint8_t { return p < 8 ? REQ[p][0] : 0x00; };
-          auto adr = [](int p) -> uint8_t { return p < 8 ? REQ[p][1] : 0x87 + (p - 8); };
+          auto loc = [](int p) -> uint8_t { return p < V ? REQ[p][0] : 0x00; };
+          auto adr = [](int p) -> uint8_t { return p < V ? REQ[p][1] : 0x87 + (p - V); };
+          auto join = [](const int16_t *t) -> std::string {  // zwei Zeilen zu je 8 Zeichen
+            std::string line[2];
+            for (int i = 0; i < 16; i++) line[i / 8] += (t[i] >= 0x20 && t[i] < 0x7F) ? (char) t[i] : ' ';
+            for (auto &s : line) {
+              while (!s.empty() && s.back() == ' ') s.pop_back();
+              while (!s.empty() && s.front() == ' ') s.erase(0, 1);
+            }
+            if (line[0].empty()) return line[1];
+            return line[1].empty() ? line[0] : line[0] + " " + line[1];
+          };
 
-          if (pos >= N) {
+          if (phase < 0) {
             if (start != 0 && millis() - start < 20000) return;
             start = millis();
-            pos = -1;
-          } else {
-            // Antwort: 2 Byte eigenes Echo, Prüfsumme, Wert
-            uint8_t b[8];
-            int n = 0;
-            while (id(ofen_uart).available() && n < 8) id(ofen_uart).read_byte(&b[n++]);
-            uint8_t l = loc(pos), a = adr(pos);
-            val[pos] = -1;
-            if (n == 4 && b[0] == l && b[1] == a && b[2] == (uint8_t) (l + a + b[3])) {
-              val[pos] = b[3];
-            } else {
-              ESP_LOGW("ofen", "Keine gueltige Antwort auf %02X:%02X (%d Byte)", l, a, n);
-            }
+            phase = pos = found = tries = 0;
+            waiting = false;
           }
-          pos++;
-          if (pos < N) {
+          int idx = phase == 0 ? pos : (phase == 2 || phase == 4) ? V + key : V + pos;
+          if (!waiting) {
+            if (millis() - sent < 5) return;
             uint8_t junk;
             while (id(ofen_uart).available()) id(ofen_uart).read_byte(&junk);
-            uint8_t req[2] = {loc(pos), adr(pos)};
+            uint8_t req[2] = {loc(idx), adr(idx)};
             id(ofen_uart).write_array(req, 2);
+            sent = millis();
+            waiting = true;
             return;
           }
+          // Antwort: 2 Byte eigenes Echo, Pruefsumme, Wert
+          if (id(ofen_uart).available() < 4 && millis() - sent < 150) return;
+          uint8_t b[8];
+          int n = 0;
+          while (id(ofen_uart).available() && n < 8) id(ofen_uart).read_byte(&b[n++]);
+          uint8_t l = loc(idx), a = adr(idx);
+          int16_t value = -1;
+          if (n == 4 && b[0] == l && b[1] == a && b[2] == (uint8_t) (l + a + b[3])) {
+            value = b[3];
+          } else {
+            ESP_LOGW("ofen", "Keine gueltige Antwort auf %02X:%02X (%d Byte)", l, a, n);
+          }
+          waiting = false;
+          sent = millis();
+
+          if (phase == 0) {
+            val[pos] = value;
+            if (++pos < N) return;
+            bool any = false;
+            for (int i = 0; i < N; i++) any |= val[i] >= 0;
+            if (any) {
+              pos = 0;
+              phase = 1;
+              return;
+            }
+          } else if (phase == 1) {
+            alt[pos] = value;
+            if (++pos < 16) return;
+            bool valid = true;
+            key = -1;
+            for (int i = 0; i < 16; i++) {
+              if (alt[i] < 0 || val[V + i] < 0) valid = false;
+              if (key < 0 && alt[i] != val[V + i]) key = i;
+            }
+            if (valid && key < 0) {
+              texts[found++] = join(alt);
+            } else if (valid) {
+              last = alt[key];
+              poll_start = millis();
+              phase = 2;
+              return;
+            }
+          } else if (phase == 2) {
+            if (value >= 0 && value != last) {
+              last = value;
+              pos = 0;
+              phase = 3;
+              return;
+            }
+            if (millis() - poll_start < 4000) return;
+          } else if (phase == 3) {
+            alt[pos] = value;
+            if (++pos == 16) phase = 4;
+            return;
+          } else {
+            bool valid = value == last && alt[key] == last;
+            for (int i = 0; i < 16; i++) if (alt[i] < 0) valid = false;
+            std::string t = join(alt);
+            if (valid && (found == 0 || t != texts[0])) texts[found++] = t;
+            else tries++;
+            if (found < 2 && tries < 4) {
+              if (value >= 0) last = value;
+              poll_start = millis();
+              phase = 2;
+              return;
+            }
+          }
+          phase = -1;
 
           // Runde fertig: auswerten
           int ok = 0;
           for (int i = 0; i < N; i++) if (val[i] >= 0) ok++;
-          ESP_LOGD("ofen", "Runde: %d von %d Antworten gueltig", ok, N);
+          ESP_LOGD("ofen", "Runde: %d von %d Antworten gueltig, %d Text(e), %d Fehlversuche, %u ms", ok, N,
+                   found, tries, (unsigned) (millis() - start));
           if (ok == 0) {
             if (++failed == 3) {
               id(ofen_status).publish_state("Keine Verbindung");
@@ -163,12 +240,11 @@ interval:
               id(ofen_leistung_soll).publish_state(NAN);
               id(ofen_leistung_ist).publish_state(NAN);
               id(ofen_drehzahl).publish_state(NAN);
-              id(ofen_kandidat_42).publish_state(NAN);
             }
             return;
           }
           failed = 0;
-          static const char *const STATES[] = {"Aus", "Start", "Pellets laden", "Zündung", "Betrieb",
+          static const char *const STATES[] = {"Aus", "Start", "Zündung", "Flamme erkannt", "Betrieb",
                                                "Brennschale reinigen", "Endreinigung", "Standby",
                                                "Alarm: keine Pellets", "Alarm: keine Zündung", "Alarm"};
           if (val[0] >= 0) {
@@ -181,14 +257,8 @@ interval:
           if (val[4] >= 0) id(ofen_leistung_soll).publish_state(val[4]);
           if (val[5] >= 0) id(ofen_leistung_ist).publish_state(val[5]);
           if (val[6] >= 0) id(ofen_drehzahl).publish_state(val[6] == 0 ? 0 : val[6] * 10 + 250);
-          if (val[7] >= 0) id(ofen_kandidat_42).publish_state(val[7]);
-          std::string text;
-          bool complete = true;
-          for (int i = 8; i < N; i++) {
-            if (val[i] < 0) complete = false;
-            else text += (val[i] >= 0x20 && val[i] < 0x7F) ? (char) val[i] : ' ';
-          }
-          if (complete) {
-            while (!text.empty() && text.back() == ' ') text.pop_back();
-            id(ofen_display).publish_state(text);
-          }
+          // Messwertanzeige beim Halten von Taste 2 ("V1-0 V2-0") nicht melden
+          for (int i = 0; i < found; i++) if (texts[i].rfind("V1-", 0) == 0) return;
+          // Zwei wechselnde Texte immer in gleicher Reihenfolge melden
+          if (found == 1) id(ofen_display).publish_state(texts[0]);
+          if (found == 2) id(ofen_display).publish_state(std::min(texts[0], texts[1]) + " / " + std::max(texts[0], texts[1]));

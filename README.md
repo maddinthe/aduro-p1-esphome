@@ -8,16 +8,18 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 
 | Punkt | Stand |
 |---|---|
-| Verbindung zum Ofen | läuft auf dem Breadboard, in den geprüften Runden waren alle 24 von 24 Antworten gültig |
-| Status „Aus“, Raumtemperatur, eingestellte Leistungsstufe, Rauchgastemperatur, Displaytext | mit dem Display verglichen, stimmt |
+| Verbindung zum Ofen | läuft auf dem Breadboard, in den geprüften Runden waren alle Antworten gültig |
+| Raumtemperatur, eingestellte Leistungsstufe, Rauchgastemperatur, Drehzahl, Displaytext | bei kaltem Ofen, beim Zünden und im Betrieb mit dem Display verglichen, stimmt |
 | Solltemperatur | plausibel, nicht direkt am Display verglichen |
-| Drehzahl, aktuelle Leistungsstufe, alle Zustände außer „Aus“ | noch nicht im Betrieb geprüft |
+| Zustände Aus, Start, Zündung, Flamme erkannt, Betrieb | beim Anheizen beobachtet, passen zum Displaytext |
+| Aktuelle Leistungsstufe | plausibel: 1 beim Zünden, 2 im Betrieb bei eingestellter Stufe 2 |
+| Reinigung, Standby, Alarme | noch nicht beobachtet |
 | Lochrasterplatine | gezeichnet, Verbindungen rechnerisch geprüft, noch nicht gelötet |
 | Steuern | nicht enthalten, die Konfiguration liest nur |
 
 ## Entitäten
 
-Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leistungsstufe eingestellt, Leistungsstufe aktuell, Drehzahl Rauchgasgebläse. Dazu ein Diagnosewert „Drehzahl Kandidat 42“, der nach dem Vergleich im Betrieb entfällt. Neue Werte kommen alle 20 Sekunden.
+Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leistungsstufe eingestellt, Leistungsstufe aktuell, Drehzahl Rauchgasgebläse. Neue Werte kommen alle 20 Sekunden.
 
 ## Loslegen
 
@@ -25,7 +27,7 @@ Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leis
 2. `esphome/secrets.yaml.example` nach `esphome/secrets.yaml` kopieren und eigene Werte eintragen.
 3. ESP32 per USB bespielen: `esphome run esphome/pelletofen.yaml`
 4. Ofen ausschalten, WLAN-Modul im Ofen abziehen und Sub-D anstecken, siehe [docs/anschluss.md](docs/anschluss.md).
-5. Im Protokoll muss `Runde: 24 von 24 Antworten gueltig` stehen. Danach das Gerät in Home Assistant hinzufügen.
+5. Im Protokoll muss `Runde: 23 von 23 Antworten gueltig` stehen. Danach das Gerät in Home Assistant hinzufügen.
 
 ## Dokumentation
 
@@ -43,8 +45,8 @@ Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leis
 
 ## Nächste Schritte
 
-1. Werte beim Anheizen mit dem Display vergleichen
-2. Platine löten, Gehäuse für den 3D-Druck
+1. Platine löten, Gehäuse für den 3D-Druck
+2. Zustände beim Ausschalten beobachten
 3. Steuern in Stufen: Solltemperatur, Leistungsstufe, zuletzt Ein und Aus
 
 ## Quellen

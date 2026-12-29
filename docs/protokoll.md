@@ -11,19 +11,35 @@
 | Bereich | Adresse | Wert | Geprüft |
 |---|---|---|---|
 | RAM | 0x01 | Raumtemperatur in halben Grad | ja |
-| RAM | 0x21 | Status, siehe unten | nur 0 = Aus |
-| RAM | 0x5A | Rauchgastemperatur in °C | ja, bei kaltem Ofen |
-| RAM | 0x34 | Leistungsstufe aktuell | noch nicht im Betrieb |
-| RAM | 0x37 | Drehzahl Rauchgasgebläse, Wert × 10 + 250, 0 = aus | noch nicht im Betrieb |
-| RAM | 0x42 | zweiter Kandidat für die Drehzahl | noch nicht im Betrieb |
+| RAM | 0x21 | Status, siehe unten | 0 bis 4 |
+| RAM | 0x5A | Rauchgastemperatur in °C | ja, 22 bis 94 °C |
+| RAM | 0x34 | Leistungsstufe aktuell | plausibel |
+| RAM | 0x37 | Drehzahl Rauchgasgebläse, Wert × 10 + 250, 0 = aus | ja, 1570 bis 1660 U/min |
+| RAM | 0x42 | vermutlich Vorgabe für die Drehzahl, wird nicht abgefragt | nein |
 | RAM | 0x65 bis 0x6A | Wochentag, Stunde, Minute, Tag, Monat, Jahr | passt zur Ofenuhr |
-| RAM | 0x87 bis 0x96 | Displaytext, ASCII | ja, „OFF“ |
+| RAM | 0x87 bis 0x96 | Displaytext, ASCII | ja |
 | EEPROM | 0x7D | Solltemperatur in °C | plausibel |
 | EEPROM | 0x7F | Leistungsstufe eingestellt | ja |
 
 ## Zustände
 
-0 Aus, 1 Start, 2 Pellets laden, 3 Zündung, 4 Betrieb, 5 Brennschale reinigen, 6 Endreinigung, 7 Standby, 8 Alarm keine Pellets, 9 Alarm keine Zündung, 10 Alarm. Die Liste stammt von anderen Micronova-Öfen.
+| Wert | Name | Displaytext am P1 |
+|---|---|---|
+| 0 | Aus | OFF |
+| 1 | Start | START |
+| 2 | Zündung | PREHEATI(NG) WAIT, PELLET LOAD, FLAME WAIT |
+| 3 | Flamme erkannt | FIRE PRESENT |
+| 4 | Betrieb | WORK |
+| 5 | Brennschale reinigen | noch nicht beobachtet |
+| 6 | Endreinigung | noch nicht beobachtet |
+| 7 | Standby | noch nicht beobachtet |
+| 8 bis 10 | Alarme | noch nicht beobachtet |
+
+Die Werte 5 bis 10 stammen von anderen Micronova-Öfen.
+
+## Displaytext
+
+Beim Zünden wechselt der Ofen etwa alle 1,5 Sekunden zwischen „PELLET LOAD“ und „FLAME WAIT“. Weil der Text Zeichen für Zeichen gelesen wird, vermischen sich dabei leicht beide. Die Abfrage liest ihn deshalb doppelt, wartet bei Unterschieden auf den Wechsel und meldet dann beide Texte zusammen.
 
 ## Baustein micronova von ESPHome
 
