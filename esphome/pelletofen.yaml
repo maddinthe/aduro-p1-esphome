@@ -1,5 +1,6 @@
 # Aduro P1 (Steuerung Micronova N100) per ESP32 auslesen.
-# Sendet ausschließlich Leseanfragen (0x00 = RAM lesen, 0x20 = EEPROM lesen).
+# Liest im Takt (0x00 = RAM lesen, 0x20 = EEPROM lesen). Geschrieben wird nur auf
+# ausdrücklichen Aufruf einer Aktion, siehe globals und api.
 #
 # Eigene Abfrage statt des ESPHome-Bausteins "micronova": Der gibt den Empfang
 # nach dem Senden vermutlich zu spät frei, am P1 kamen dadurch Antworten
@@ -20,7 +21,29 @@ esp32:
 logger:
   level: DEBUG
 
+# Aendert nur Solltemperatur (EEPROM 0x7D, 15 bis 25 Grad) und Leistungsstufe
+# (EEPROM 0x7F, 1 bis 3), nur auf ausdruecklichen Aufruf und nur bei ausgeschaltetem Ofen,
+# ein Versuch ohne Wiederholung.
+globals:
+  - id: soll_neu
+    type: int
+    initial_value: '-1'
+  - id: leistung_neu
+    type: int
+    initial_value: '-1'
+
 api:
+  actions:
+    - action: solltemperatur_schreiben
+      variables:
+        temperatur: int
+      then:
+        - lambda: id(soll_neu) = temperatur;
+    - action: leistungsstufe_schreiben
+      variables:
+        stufe: int
+      then:
+        - lambda: id(leistung_neu) = stufe;
   encryption:
     key: !secret pelletofen_api_key
 
@@ -161,6 +184,40 @@ interval:
             return line[1].empty() ? line[0] : line[0] + " " + line[1];
           };
 
+          static bool writing = false;
+          if (writing) {  // 4 Byte eigenes Echo, dann Pruefsumme und Wert
+            if (id(ofen_uart).available() < 6 && millis() - sent < 300) return;
+            uint8_t w[8] = {0};
+            int m = 0;
+            while (id(ofen_uart).available() && m < 8) id(ofen_uart).read_byte(&w[m++]);
+            ESP_LOGI("ofen", "Antwort auf Schreiben, %d Byte: %02X %02X %02X %02X %02X %02X", m, w[0], w[1], w[2],
+                     w[3], w[4], w[5]);
+            writing = false;
+            sent = millis();
+            start = 0;  // sofort neue Runde, liest den Wert zurueck
+            return;
+          }
+          if (phase < 0 && start != 0 && (id(soll_neu) >= 0 || id(leistung_neu) >= 0) && millis() - sent >= 50) {
+            const bool temp = id(soll_neu) >= 0;
+            const int v = temp ? id(soll_neu) : id(leistung_neu);
+            const int before = temp ? val[3] : val[4];
+            const uint8_t addr = temp ? 0x7D : 0x7F;
+            const int low = temp ? 15 : 1, high = temp ? 25 : 3;
+            if (temp) id(soll_neu) = -1;
+            else id(leistung_neu) = -1;
+            if (val[0] != 0 || before < 0 || v < low || v > high || v == before) {
+              ESP_LOGW("ofen", "%02X: %d nicht geschrieben (Status %d, bisher %d)", addr, v, val[0], before);
+            } else {
+              uint8_t junk;
+              while (id(ofen_uart).available()) id(ofen_uart).read_byte(&junk);
+              uint8_t w[4] = {0xA0, addr, (uint8_t) v, (uint8_t) (0xA0 + addr + v)};
+              ESP_LOGI("ofen", "Schreibe %02X: %d, bisher %d", addr, v, before);
+              id(ofen_uart).write_array(w, 4);
+              sent = millis();
+              writing = true;
+              return;
+            }
+          }
           if (phase < 0) {
             if (start != 0 && millis() - start < 20000) return;
             start = millis();

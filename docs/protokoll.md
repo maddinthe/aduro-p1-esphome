@@ -49,4 +49,8 @@ Der fertige Baustein lieferte am P1 Zeitüberschreitungen und falsche Prüfsumme
 
 ## Schreiben
 
-Bisher wurde nichts geschrieben. Die Konfiguration enthält nur Leseanfragen.
+Ein Schreibbefehl besteht aus vier Byte: Speicherbereich plus 0x80, Adresse, Wert, Prüfsumme (Summe der ersten drei Byte). Für die Solltemperatur 22 °C also `A0 7D 16 33`. Das Format stammt aus dem [Micronova-Baustein von ESPHome](https://github.com/esphome/esphome/tree/dev/esphome/components/micronova).
+
+Der P1 hat das Schreiben der Solltemperatur am 29.12.2026 angenommen, zurückgelesener Wert und Display stimmten überein.
+
+In Home Assistant gibt es dafür die Aktionen `esphome.pelletofen_solltemperatur_schreiben` (15 bis 25 °C) und `esphome.pelletofen_leistungsstufe_schreiben` (Stufe 1 bis 3). Beide schreiben nur bei Status „Aus“, nur bei geändertem Wert und ohne Wiederholung. Danach liest der ESP32 sofort zurück.
