@@ -6,6 +6,10 @@
 # unvollständig an. Hier bleibt der Empfang immer an, das eigene Echo wird
 # mitgelesen und geprüft.
 
+substitutions:
+  # Adresse der Gegenstelle, der Status wird als Zahl angehaengt
+  haube_url: "http://haube.example/script/1/ofen?status="
+
 esphome:
   name: pelletofen
   friendly_name: Pelletofen
@@ -45,6 +49,24 @@ uart:
   data_bits: 8
   parity: NONE
   stop_bits: 2
+
+# Optional: Ofenstatus nach jeder Runde direkt an ein anderes Geraet melden (hier ein
+# Shelly, der die Dunstabzugshaube sperrt), ohne Home Assistant. Wer das nicht braucht,
+# entfernt http_request, script und den Aufruf von ofen_an_haube weiter unten.
+# Gemeldet wird nur ein gueltig gelesener Status. Die Gegenstelle muss ausbleibende
+# Meldungen als "Ofen an" werten.
+http_request:
+  timeout: 2s
+  verify_ssl: false
+
+script:
+  - id: ofen_an_haube
+    mode: single
+    parameters:
+      status: int
+    then:
+      - http_request.get:
+          url: !lambda 'return "${haube_url}" + std::to_string(status);'
 
 text_sensor:
   - platform: template
@@ -247,7 +269,11 @@ interval:
           static const char *const STATES[] = {"Aus", "Start", "Zündung", "Flamme erkannt", "Betrieb",
                                                "Brennschale reinigen", "Endreinigung", "Standby",
                                                "Alarm: keine Pellets", "Alarm: keine Zündung", "Alarm"};
+          static int no_status = 0;
+          if (val[0] < 0 && ++no_status == 3) id(ofen_status).publish_state("Keine Verbindung");
           if (val[0] >= 0) {
+            no_status = 0;
+            id(ofen_an_haube).execute(val[0]);
             if (val[0] <= 10) id(ofen_status).publish_state(STATES[val[0]]);
             else id(ofen_status).publish_state("Unbekannt (" + std::to_string(val[0]) + ")");
           }

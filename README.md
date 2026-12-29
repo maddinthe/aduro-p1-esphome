@@ -14,6 +14,7 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 | Zustände Aus, Start, Zündung, Flamme erkannt, Betrieb | beim Anheizen beobachtet, passen zum Displaytext |
 | Aktuelle Leistungsstufe | plausibel: 1 beim Zünden, 2 im Betrieb bei eingestellter Stufe 2 |
 | Reinigung, Standby, Alarme | noch nicht beobachtet |
+| Statusmeldung an ein anderes Gerät (HTTP) | läuft im Betrieb und stört die Abfrage in der geprüften Runde nicht, das Zusammenspiel mit der Sperre der Dunstabzugshaube ist noch nicht getestet |
 | Lochrasterplatine | gezeichnet, Verbindungen rechnerisch geprüft, noch nicht gelötet |
 | Steuern | nicht enthalten, die Konfiguration liest nur |
 
@@ -25,6 +26,7 @@ Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leis
 
 1. Schaltung nach [docs/aufbau.md](docs/aufbau.md) aufbauen.
 2. `esphome/secrets.yaml.example` nach `esphome/secrets.yaml` kopieren und eigene Werte eintragen.
+   Die Statusmeldung an eine Dunstabzugshaube ist optional: `haube_url` anpassen oder die im Kommentar genannten Blöcke entfernen.
 3. ESP32 per USB bespielen: `esphome run esphome/pelletofen.yaml`
 4. Ofen ausschalten, WLAN-Modul im Ofen abziehen und Sub-D anstecken, siehe [docs/anschluss.md](docs/anschluss.md).
 5. Im Protokoll muss `Runde: 23 von 23 Antworten gueltig` stehen. Danach das Gerät in Home Assistant hinzufügen.
