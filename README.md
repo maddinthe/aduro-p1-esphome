@@ -14,7 +14,7 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 | Zustände Aus, Start, Zündung, Flamme erkannt, Betrieb, Endreinigung | beim Anheizen und Ausschalten beobachtet, passen zum Displaytext |
 | Aktuelle Leistungsstufe | plausibel: 1 beim Zünden, 2 im Betrieb bei eingestellter Stufe 2 |
 | Brennschale reinigen, Standby, Alarme | noch nicht beobachtet |
-| Statusmeldung an ein anderes Gerät (HTTP) | läuft im Betrieb und stört die Abfrage in der geprüften Runde nicht, das Zusammenspiel mit der Sperre der Dunstabzugshaube ist noch nicht getestet |
+| Statusmeldung an ein anderes Gerät (HTTP) | läuft im Betrieb, die Sperre der Dunstabzugshaube gab die Haube nach dem Ausschalten des Ofens frei |
 | Lochrasterplatine | gezeichnet, Verbindungen rechnerisch geprüft, noch nicht gelötet |
 | Steuern | nicht enthalten, die Konfiguration liest nur |
 
