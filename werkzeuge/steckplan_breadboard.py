@@ -60,9 +60,9 @@ t(110,Y(13),'ESP32',26,c='#fff',w=700);t(110,Y(13)+26,'Reihenfolge der',14,c='#c
 for r,s in((2,'3V3'),(4,'GND'),(10,'GPIO25'),(22,'GPIO26')): t(EX-14,Y(r)+6,s,18,'end','#fff',700)
 A(f'<rect x="{SX}" y="{Y(14)+14}" width="205" height="{9.2*P}" rx="10" fill="#5b4636"/>')
 t(SX+102,Y(15)+6,'Ofen Sub-D',18,c='#fff',w=700)
-for r_,q in((16,'8  Masse'),(19,'7  Daten')): t(SX+16,Y(r_)+7,q,18,'start','#fff',700)
-t(SX+16,Y(17)+10,'3  20 V: frei',16,'start','#fff'); t(SX+16,Y(18)+8,'1  Signal: frei',16,'start','#fff')
-t(SX+16,Y(23)+7,'5  5 V',18,'start','#fff',700); t(SX+16,Y(21)+7,'2, 4, 6, 9: frei',16,'start','#fff')
+for r_,q in((16,'7  Masse'),(19,'8  Daten')): t(SX+16,Y(r_)+7,q,18,'start','#fff',700)
+t(SX+16,Y(17)+10,'3  20 V: frei',16,'start','#fff'); t(SX+16,Y(18)+8,'5  Signal: frei',16,'start','#fff')
+t(SX+16,Y(23)+7,'1  5 V',18,'start','#fff',700); t(SX+16,Y(21)+7,'2, 4, 6, 9: frei',16,'start','#fff')
 y=Y(1)+4
 t(RM+50,y,'Optokoppler LTV 817C',18,'start',w=700)
 for i,s in enumerate(('B  Empfangen','C  Senden','Punkt = Pin 1, oben links')): t(RM+50,y+28+i*25,s,17,'start')
