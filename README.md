@@ -13,6 +13,7 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 | Solltemperatur | plausibel, nicht direkt am Display verglichen |
 | Zustände Aus, Start, Zündung, Flamme erkannt, Betrieb, Brennschale reinigen, Endreinigung | beim Heizen und Ausschalten beobachtet, passen zum Displaytext |
 | Aktuelle Leistungsstufe | plausibel: 1 beim Zünden, 2 im Betrieb bei eingestellter Stufe 2 |
+| Uhr stellen | am 30.12.2026 geprüft, Abweichung danach 0 Minuten |
 | Standby, Alarme | noch nicht beobachtet |
 | Statusmeldung an ein anderes Gerät (HTTP) | läuft im Betrieb, die Sperre der Dunstabzugshaube gab die Haube nach dem Ausschalten des Ofens frei |
 | Lochrasterplatine | gezeichnet, Verbindungen rechnerisch geprüft, noch nicht gelötet |
@@ -23,7 +24,7 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 
 ## Entitäten
 
-Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leistungsstufe eingestellt, Leistungsstufe aktuell, Drehzahl Rauchgasgebläse. Dazu zwei Regler: „Solltemperatur einstellen“ (15 bis 25 °C) und „Leistungsstufe einstellen“ (1 bis 3). Sie wirken nur bei Status „Aus“ oder „Betrieb“ und zeigen immer den aus dem Ofen gelesenen Wert. Der Schalter „Ein/Aus“ startet den Ofen (nur bei „Aus“) oder löst die Endreinigung aus. Home Assistant gibt neue Schalter je nach Einstellung automatisch für Sprachassistenten frei, das sollte man hier abschalten. Neue Werte kommen alle 20 Sekunden.
+Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leistungsstufe eingestellt, Leistungsstufe aktuell, Drehzahl Rauchgasgebläse. Dazu zwei Regler: „Solltemperatur einstellen“ (15 bis 25 °C) und „Leistungsstufe einstellen“ (1 bis 3). Sie wirken nur bei Status „Aus“ oder „Betrieb“ und zeigen immer den aus dem Ofen gelesenen Wert. Der Knopf „Uhrzeit synchronisieren“ stellt die Ofenuhr nach Home Assistant, „Abweichung Ofenuhr“ zeigt den Unterschied in Minuten (Sprünge um 1 Minute werden nicht gemeldet). Der Schalter „Ein/Aus“ startet den Ofen (nur bei „Aus“) oder löst die Endreinigung aus. Home Assistant gibt neue Schalter je nach Einstellung automatisch für Sprachassistenten frei, das sollte man hier abschalten. Neue Werte kommen alle 20 Sekunden.
 
 ## Loslegen
 
@@ -32,7 +33,7 @@ Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leis
    Die Statusmeldung an eine Dunstabzugshaube ist optional: `haube_url` anpassen oder die im Kommentar genannten Blöcke entfernen.
 3. ESP32 per USB bespielen: `esphome run esphome/pelletofen.yaml`
 4. Ofen ausschalten, WLAN-Modul im Ofen abziehen und Sub-D anstecken, siehe [docs/anschluss.md](docs/anschluss.md).
-5. Im Protokoll muss `Runde: 23 von 23 Antworten gueltig` stehen. Danach das Gerät in Home Assistant hinzufügen.
+5. Im Protokoll muss `Runde: 29 von 29 Antworten gueltig` stehen. Danach das Gerät in Home Assistant hinzufügen.
 
 ## Dokumentation
 
