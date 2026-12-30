@@ -18,8 +18,8 @@ LTV 817C: Pin 1 Anode, 2 Kathode, 3 Emitter, 4 Kollektor.
 
 | Optokoppler | Pin 1 | Pin 2 | Pin 3 | Pin 4 |
 |---|---|---|---|---|
-| B, Empfangen | Ofen 5 V (Sub-D 5) | über 470 Ω an Daten (Sub-D 7) | ESP GND | GPIO25, dazu 10 kΩ nach 3,3 V |
-| C, Senden | ESP 3,3 V | über 220 Ω an GPIO26 | Ofen Masse (Sub-D 8) | Daten (Sub-D 7) |
+| B, Empfangen | Ofen 5 V (Sub-D 1) | über 470 Ω an Daten (Sub-D 8) | ESP GND | GPIO25, dazu 10 kΩ nach 3,3 V |
+| C, Senden | ESP 3,3 V | über 220 Ω an GPIO26 | Ofen Masse (Sub-D 7) | Daten (Sub-D 8) |
 
 ESP-GND und Ofen-Masse werden nicht verbunden.
 
@@ -41,3 +41,11 @@ Die Lötseite oben gilt, wenn die Platine seitlich gewendet wird (Antenne bleibt
 - Die Spalten B und C bleiben lötfrei, sie trennen Ofen- und ESP-Seite.
 - Die Pinreihenfolge mit dem Aufdruck des eigenen Boards vergleichen.
 - Vor dem Anstecken prüfen, dass zwischen A12 (Ofen-Masse) und F14 (ESP-GND) kein Durchgang ist.
+
+## Fehlersuche
+
+Meldet das Protokoll `0 von 29 Antworten` mit jeweils `0 Byte`, fehlt auch das eigene Echo. Dann liegt der Fehler zwischen ESP32 und Ofen, nicht am Protokoll. Mit angestecktem Sub-D messen: A3 und A15 müssen je plus 5 V gegen A11 führen, D4 etwa 3,3 V gegen ESP-GND. Stehen an A3 minus 3,6 V oder 0 V, ist der Stecker vermutlich spiegelverkehrt belegt.
+
+## Gehäuse
+
+Zweiteiliges Gehäuse zum Ankleben an die Ofenrückseite in [gehaeuse/](../gehaeuse/), 59,4 × 58,4 × 23 mm, ohne Stützen druckbar. Dazu 2 Schrauben M3x10 und 2 Einschmelzhülsen M3x5x5. Noch nicht gedruckt, Lage und Höhe des ESP32 stammen von Fotos.

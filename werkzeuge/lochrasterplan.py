@@ -1,3 +1,7 @@
+import sys
+# Aufruf: ... seite  = Platine seitlich gewendet, Antenne bleibt oben
+#         ... oben   = Platine ueber die Oberkante gewendet, Antenne zeigt nach unten
+OBEN=sys.argv[1:]==['oben']
 P=44; o=[]; A=o.append
 W,H=1720,1330; YT=222
 NET={'3V3':'#d32f2f','GND':'#333333','RX':'#2e9e4f','TX':'#1f6fd6','LEDC':'#8e35b5','5VO':'#e67e00','LEDB':'#e0559a','DATA':'#0097a7','GNDO':'#7a4a21'}
@@ -38,15 +42,15 @@ A(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}"><rect width
 t(50,60,'Pelletofen: Lochrasterplatine, 15 × 19 Löcher',36,w=700)
 t(50,95,'Zugeschnitten etwa 40 × 50 mm. ESP32 fest eingelötet, Antenne oben, USB unten.',20,c='#555')
 def panel(x0,mir):
-    X=lambda c:x0+((14-c) if mir else c)*P
-    Y=lambda r:YT+(r-1)*P
+    X=lambda c:x0+((14-c) if mir and not OBEN else c)*P
+    Y=lambda r:YT+((19-r) if mir and OBEN else r-1)*P
     q=lambda p:(X(xy(p)[0]),Y(xy(p)[1]))
-    t(x0-32,138,'Lötseite (von unten, gespiegelt)' if mir else 'Bestückungsseite (von oben)',24,w=700)
+    t(x0-32,138,('Lötseite, über die Oberkante gewendet' if OBEN else 'Lötseite, seitlich gewendet (wie eine Buchseite)') if mir else 'Bestückungsseite (von oben)',24,w=700)
     A(f'<rect x="{x0-P*.72}" y="{YT-P*.72}" width="{P*15.44}" height="{P*19.44}" rx="6" fill="#f0dfb8" stroke="#a98f55" stroke-width="2"/>')
     for c in range(15):
         t(X(c),YT-58,chr(65+c),16,'middle','#666')
         for r in range(1,20): A(f'<circle cx="{X(c)}" cy="{Y(r)}" r="9" fill="#cf9a5b"/><circle cx="{X(c)}" cy="{Y(r)}" r="4" fill="#fff"/>')
-    for r in range(1,20): t(x0-P*.72-10,Y(r)+6,r,16,'end','#666')
+    for r in range(1,20): t(x0-P*.72-(26 if mir and not OBEN else 10),Y(r)+6,r,16,'end','#666')
     return X,Y,q
 X,Y,q=panel(100,False)
 # ESP
@@ -78,28 +82,35 @@ res('D1','D3','10 kΩ',1); res('D10','D12','220 Ω',1); res('A6','A10','470 Ω',
 for p,n,s in [('A3','5VO','5 V'),('A11','GNDO','Masse'),('A12','GNDO','Masse'),('A15','DATA','Daten')]:
     x,y=q(p); A(f'<circle cx="{x}" cy="{y}" r="13" fill="{NET[n]}" stroke="#fff" stroke-width="3"/>'); t(x+20,y+6,s,17,c=NET[n],w=700,h=1)
 X,Y,q=panel(960,True)
+sx,sy=(-1,-1) if OBEN else (1,1)
+# Umriss des ESP auf der anderen Seite
+xl=min(X(5),X(14))-1.02*P; yo=Y(19)-.9*P if OBEN else Y(1)-1.1*P
+A(f'<rect x="{xl}" y="{yo}" width="{P*11.04}" height="{P*20.0}" rx="8" fill="#1f3b54" fill-opacity=".10" stroke="#1f3b54" stroke-width="2" stroke-dasharray="6 6"/>')
+t(X(10),Y(10)+6,'ESP32 (andere Seite)',20,'middle','#1f3b54',700,1)
+t(X(10),Y(1.5)+6,'Antenne unten' if OBEN else 'Antenne oben',17,'middle','#1f3b54',700,1)
+t(X(10),Y(18.5)+6,'USB oben' if OBEN else 'USB unten',17,'middle','#1f3b54',700,1)
 for n,ps in TR:
     A(f'<polyline points="{" ".join("%s,%s"%q(p) for p in ps)}" fill="none" stroke="{NET[n]}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>')
 def br(n,pts):
     s=" ".join("%s,%s"%p for p in pts)
     A(f'<polyline points="{s}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round"/><polyline points="{s}" fill="none" stroke="{NET[n]}" stroke-width="6" stroke-dasharray="14 7" stroke-linejoin="round"/>')
     for x,y in (pts[0],pts[-1]): A(f'<circle cx="{x}" cy="{y}" r="11" fill="{NET[n]}" stroke="#fff" stroke-width="3"/>')
-a,b=q('D1'),q('D14'); m=X(3)-.36*P; br('3V3',[a,(m,a[1]+.5*P),(m,b[1]-.5*P),b])
-a,b=q('D5'),q('F14'); m=X(4)+.5*P; m=X(4)-.5*P if False else m
-br('GND',[a,(X(3)-.66*P,a[1]+.5*P),(X(3)-.66*P,Y(11)+.5*P),(b[0]+.5*P,Y(12)+.5*P),(b[0]+.5*P,b[1]-.5*P),b])
-a,b=q('A10'),q('A14'); m=X(0)+.45*P; br('DATA',[a,(m,a[1]+.5*P),(m,b[1]-.5*P),b])
+a,b=q('D1'),q('D14'); m=X(3)-sx*.36*P; br('3V3',[a,(m,a[1]+sy*.5*P),(m,b[1]-sy*.5*P),b])
+a,b=q('D5'),q('F14'); m=X(3)-sx*.66*P
+br('GND',[a,(m,a[1]+sy*.5*P),(m,Y(11)+sy*.5*P),(b[0]+sx*.5*P,Y(12)+sy*.5*P),(b[0]+sx*.5*P,b[1]-sy*.5*P),b])
+a,b=q('A10'),q('A14'); m=X(0)+sx*.45*P; br('DATA',[a,(m,a[1]+sy*.5*P),(m,b[1]-sy*.5*P),b])
 for k,p in PIN.items():
     x,y=q(p)
     if not any(p in b for b in BR): A(f'<circle cx="{x}" cy="{y}" r="7" fill="#dfe3e6" stroke="#555"/>')
 for p,s in [('F1','3V3'),('F9','P25'),('F10','P26'),('F14','GND')]:
-    x,y=q(p); t(x-18,y+6,s,17,'end',w=700,h=1)
-for s,c in (('ESP-Reihe links','F'),('ESP-Reihe rechts','O')):
-    x,_=q(c+'1'); t(x,Y(19)+62,s,15,'middle','#666')
+    x,y=q(p); t(x-sx*18,y+6,s,17,'start' if OBEN else 'end',w=700,h=1)
+for s,c in (('ESP-Reihe mit 3V3','F'),('ESP-Reihe mit CLK','O')):
+    x,_=q(c+'1'); t(x,YT+18*P+62,s,15,'middle','#666')
 y=1130
 t(68,y,'Kabel zum Sub-D',20,w=700)
-for i,(s,n) in enumerate([('A3: 5 V, Sub-D Pin 5','5VO'),('A11 und A12: Masse, Sub-D Pin 8','GNDO'),('A15: Daten, Sub-D Pin 7','DATA')]): t(68,y+30+i*28,s,18,c=NET[n],w=700)
+for i,(s,n) in enumerate([('A3: 5 V, Sub-D Pin 1','5VO'),('A11 und A12: Masse, Sub-D Pin 7','GNDO'),('A15: Daten, Sub-D Pin 8','DATA')]): t(68,y+30+i*28,s,18,c=NET[n],w=700)
 t(430,y,'Bauteile',20,w=700)
 for i,s in enumerate(['B empfängt, Punkt (Pin 1) an A4','C sendet, um 180° gedreht, Punkt an D14','10 kΩ und 220 Ω stehend, 470 Ω liegend','Spalten B und C bleiben lötfrei (Trennung)']): t(430,y+30+i*28,s,18)
 t(930,y,'Lötseite',20,w=700)
-for i,s in enumerate(['Breite Linie: Zinnbahn oder blanker Draht von Pad zu Pad','Gestrichelt: 3 isolierte Brücken: D1 zu D14, D5 zu F14, A10 zu A14','Masse vom Ofen (braun) und GND vom ESP (schwarz) nicht verbinden','Rechte ESP-Reihe (Spalte O) nur zum Halten, ohne Verbindung']): t(930,y+30+i*28,s,18)
-A('</svg>'); open('lochrasterplan.svg','w').write('\n'.join(o))
+for i,s in enumerate(['Breite Linie: Zinnbahn oder blanker Draht von Pad zu Pad','Gestrichelt: 3 isolierte Brücken: D1 zu D14, D5 zu F14, A10 zu A14','Masse vom Ofen (braun) und GND vom ESP (schwarz) nicht verbinden','ESP-Reihe mit CLK (Spalte O) nur zum Halten, ohne Verbindung']): t(930,y+30+i*28,s,18)
+A('</svg>'); open('s.svg','w').write('\n'.join(o))

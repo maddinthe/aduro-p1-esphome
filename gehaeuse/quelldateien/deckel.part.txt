@@ -1,0 +1,73 @@
+partdown 3
+part "Deckel" {
+  material "PLA"
+  color "#ece7dc"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+
+  // Alle Höhen zählen ab der Trennfuge
+  param hoehe = 12 mm in 12..16 mm "Höhe über der Trennfuge"
+  param decke = 2 mm in 1.6..3 mm "Deckenstärke"
+  param usb_breite = 13 mm in 11..15 mm "Breite der USB-Öffnung"
+  param usb_hoehe = 9.3 mm in 8..9.6 mm "Höhe der USB-Öffnung"
+
+  // Haube
+  sketch umriss on xy { aussen = rect(59.4 mm, 58.4 mm, center: [-4.3 mm, 1.8 mm], corner: 4 mm) }
+  haube = extrude(umriss, hoehe)
+  sketch innen_plan on haube.bottom { innen = rect(55.4 mm, 54.4 mm, center: [-4.3 mm, -1.8 mm], corner: 2 mm) }
+  innenraum = cut(innen_plan, depth: hoehe - decke)
+
+  // Schraubdome über den Hülsen im Unterteil
+  sketch dome_plan on xy(6.1 mm) {
+    vorn = circle(r: 4.1 mm, center: [-27.7 mm, -21.1 mm])
+    hinten = circle(r: 4.1 mm, center: [-27.7 mm, 24.7 mm])
+  }
+  dome = extrude(dome_plan, hoehe - 7 mm)
+  schrauben = hole(haube.top, at: [[-27.7 mm, -21.1 mm], [-27.7 mm, 24.7 mm]], d: 3.4 mm, counterbore_d: 6.4 mm, counterbore_depth: 3 mm)
+
+  // Niederhalter auf freien Löchern der Platine, mit Steg zur Wand
+  // why: A und B sind in Reihe 1 und 17 bis 19 unbenutzt
+  sketch halter_plan on xy(-3.8 mm) {
+    vorn = rect(5 mm, 5.5 mm, center: [-17 mm, -20.25 mm], corner: 0.8 mm)
+    hinten = rect(4.9 mm, 3.2 mm, center: [-17.05 mm, 23.2 mm], corner: 0.8 mm)
+  }
+  halter = extrude(halter_plan, hoehe + 3 mm)
+  sketch steg_plan on xy(0.5 mm) {
+    vorn = rect(2 mm, 4 mm, center: [-17 mm, -24 mm])
+    hinten = rect(2 mm, 6 mm, center: [-17 mm, 26.6 mm])
+  }
+  stege = extrude(steg_plan, hoehe - 1.5 mm)
+
+  // Rastnasen rechts, greifen in die Fenster im Unterteil
+  let rast = [[22 mm, -4 mm], [22.8 mm, -4 mm], [24.3 mm, -2.8 mm], [24.3 mm, -1.9 mm], [23.15 mm, -1.9 mm], [23.15 mm, 0.2 mm], [23.8 mm, 0.2 mm], [23.8 mm, 4 mm], [22 mm, 2.2 mm]]
+  sketch rast_vorn_plan on xz(20 mm) { profil = polygon(rast) }
+  rast_vorn = extrude(rast_vorn_plan, 10 mm, down: true)
+  sketch rast_hinten_plan on xz(-10 mm) { profil = polygon(rast) }
+  rast_hinten = extrude(rast_hinten_plan, 10 mm, down: true)
+
+  // Öffnung für den Micro-USB-Stecker samt Griffstück
+  sketch usb_plan on xz(30 mm) { oeffnung = rect(usb_breite, usb_hoehe + 1 mm, center: [6.2 mm, usb_hoehe / 2 - 0.5 mm]) }
+  usb_oeffnung = cut(usb_plan, depth: 6 mm)
+
+  // Lüftung unten und oben: Warme Luft steigt durch das Gehäuse
+  sketch luft_unten_plan on xz(30 mm) { schlitze = repeat(slot(from: [0, 2.5 mm], to: [0, 7.5 mm], width: 2 mm), at: [[-12.5 mm, 0], [-9 mm, 0], [-5.5 mm, 0], [16.5 mm, 0], [20 mm, 0]]) }
+  luft_unten = cut(luft_unten_plan, depth: 6 mm)
+  sketch luft_oben_plan on xz(-28 mm) { schlitze = repeat(slot(from: [0, 2.5 mm], to: [0, 7.5 mm], width: 2 mm), at: row(from: [-11 mm, 0], to: [17 mm, 0], count: 8)) }
+  luft_oben = cut(luft_oben_plan, depth: 6 mm)
+
+  // Flamme aus Pellets, zugleich Lüftung über dem ESP32
+  sketch flamme_plan on haube.top {
+    a = slot(from: [-5.5 mm, -7 mm], to: [-5.5 mm, 1 mm], width: 2.4 mm)
+    b = slot(from: [-1 mm, -12 mm], to: [-1 mm, 9 mm], width: 2.4 mm)
+    c = slot(from: [3.5 mm, -14.5 mm], to: [3.5 mm, 20 mm], width: 2.4 mm)
+    d = slot(from: [8 mm, -14.5 mm], to: [8 mm, 11 mm], width: 2.4 mm)
+    e = slot(from: [12.5 mm, -12 mm], to: [12.5 mm, 14 mm], width: 2.4 mm)
+    f = slot(from: [17 mm, -7 mm], to: [17 mm, 3 mm], width: 2.4 mm)
+  }
+  flamme = cut(flamme_plan, depth: decke)
+
+  kante = chamfer(edges(haube.top, haube.sides), 1.2 mm)
+
+  frame sitz = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, hoehe], z: [0, 0, 1], x: [1, 0, 0])
+}

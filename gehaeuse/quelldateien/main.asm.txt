@@ -1,0 +1,10 @@
+partdown 3
+assembly "Gehäuse für den Pelletofen-ESP32" {
+  use unterteil = part("unterteil.part")
+  use platine = part("platine.part")
+  use deckel = part("deckel.part")
+  joint lage = fixed(unterteil.platine, platine.lage, same_way: true)
+  // why: Deckel 1,2 mm nach links versetzt aufsetzen, dann nach rechts schieben, bis die Nasen in den Fenstern sitzen
+  joint deckelsitz = fixed(unterteil.sitz, deckel.sitz, same_way: true)
+  check no_collisions()
+}

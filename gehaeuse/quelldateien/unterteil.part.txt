@@ -1,0 +1,74 @@
+partdown 3
+part "Unterteil" {
+  material "PLA"
+  color "#c96442"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+
+  param trennung = 11 mm in 10.5..11 mm "Höhe des Unterteils"
+  param boden = 2.4 mm in 2..4 mm "Bodenstärke an der Klebefläche"
+  param auflage = 5.4 mm in 5..7 mm "Unterkante der Platine"
+  param kabel_d = 3 mm in 2.6..5 mm "Durchmesser des Kabels"
+  param klemmung = 0.2 mm in 0..0.6 mm "Um so viel wird das Kabel gequetscht"
+  // why: Einschmelzhülse M3x5x5 und Schraube M3x10 sind vorhanden
+  param huelse_loch = 4.4 mm in 4..4.8 mm "Bohrung für Einschmelzhülse"
+
+  // Wanne mit ebener Rückseite zum Ankleben
+  sketch umriss on xy { aussen = rect(59.4 mm, 58.4 mm, center: [-4.3 mm, 1.8 mm], corner: 4 mm) }
+  wanne = extrude(umriss, trennung)
+  sketch innen_plan on xy(trennung) { innen = rect(55.4 mm, 54.4 mm, center: [-4.3 mm, 1.8 mm], corner: 2 mm) }
+  innenraum = cut(innen_plan, depth: trennung - boden)
+
+  // Auflagen nur dort, wo die Lötseite frei ist
+  // why: Spalten B und C sind lötfrei, dazwischen liegt aber die blaue Brücke (Reihe 10 bis 14)
+  sketch auflagen_plan on xy(1 mm) {
+    links_vorn = rect(4 mm, 10.5 mm, center: [-14 mm, -18.75 mm], corner: 0.8 mm)
+    links_hinten = rect(4 mm, 10 mm, center: [-14 mm, 9 mm], corner: 0.8 mm)
+    rechts_vorn = rect(10 mm, 8 mm, center: [6 mm, -18 mm], corner: 0.8 mm)
+    rechts_hinten = rect(10 mm, 8 mm, center: [6 mm, 16 mm], corner: 0.8 mm)
+  }
+  auflagen = extrude(auflagen_plan, auflage - 1 mm)
+
+  // Anschläge links und hinten halten die Platine in der Lage
+  sketch anschlag_plan on xy(1 mm) {
+    links_a = rect(1.6 mm, 6 mm, center: [-21.2 mm, 11 mm])
+    links_b = rect(1.6 mm, 6 mm, center: [-21.2 mm, -13 mm])
+    hinten_a = rect(6 mm, 4.2 mm, center: [-8 mm, 27.5 mm])
+    hinten_b = rect(6 mm, 4.2 mm, center: [14 mm, 27.5 mm])
+  }
+  anschlaege = extrude(anschlag_plan, auflage)
+
+  // Nase rechts: Die Platine wird schräg darunter geschoben und dann abgesenkt
+  sketch nase_plan on xz(5 mm) {
+    nase = polygon([[20.4 mm, 1 mm], [23.8 mm, 1 mm], [23.8 mm, auflage + 3.6 mm], [19.2 mm, auflage + 3.6 mm], [19.2 mm, auflage + 1.85 mm], [20.4 mm, auflage + 1.85 mm]])
+  }
+  nase = extrude(nase_plan, 10 mm, down: true)
+
+  // Säulen für zwei M3-Einschmelzhülsen
+  sketch saeulen_plan on xy(1 mm) {
+    vorn = circle(r: 4.1 mm, center: [-27.7 mm, -21.1 mm])
+    hinten = circle(r: 4.1 mm, center: [-27.7 mm, 24.7 mm])
+  }
+  saeulen = extrude(saeulen_plan, 16 mm)
+  huelsen = hole(saeulen.end, at: [[-27.7 mm, -21.1 mm], [-27.7 mm, 24.7 mm]], d: huelse_loch, depth: 5.5 mm)
+  schraubenlauf = hole(huelsen.floor, at: [[-27.7 mm, -21.1 mm], [-27.7 mm, 24.7 mm]], d: 3.4 mm, depth: 4 mm)
+
+  // Kabelkerbe: Der Deckel drückt das Kabel leicht fest
+  sketch kerbe_plan on yz(-30 mm) {
+    kerbe = slot(from: [1.3 mm, trennung - kabel_d + klemmung + kabel_d / 2], to: [1.3 mm, trennung + 5 mm], width: kabel_d + 0.3 mm)
+  }
+  kabelkerbe = cut(kerbe_plan, depth: 6 mm)
+
+  // Fenster für die Rastnasen des Deckels
+  sketch fenster_plan on yz(28.8 mm) {
+    vorn = rect(10.8 mm, 2.6 mm, center: [-15 mm, 8.1 mm])
+    hinten = rect(10.8 mm, 2.6 mm, center: [15 mm, 8.1 mm])
+  }
+  rastfenster = cut(fenster_plan, depth: 6 mm)
+
+  fuss = chamfer(edges(wanne.start, wanne.sides), 0.6 mm)
+
+  frame platine = place(origin: [0, 0, auflage], z: [0, 0, 1], x: [1, 0, 0])
+  frame sitz = place(origin: [0, 0, trennung], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -4,11 +4,11 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 
 ![Lochrasterplan](docs/bilder/lochrasterplan.png)
 
-## Stand (29.12.2026)
+## Stand (30.12.2026)
 
 | Punkt | Stand |
 |---|---|
-| Verbindung zum Ofen | läuft auf dem Breadboard, in den geprüften Runden waren alle Antworten gültig |
+| Verbindung zum Ofen | läuft mit der gelöteten Lochrasterplatine, 29 von 29 Antworten gültig |
 | Raumtemperatur, eingestellte Leistungsstufe, Rauchgastemperatur, Drehzahl, Displaytext | bei kaltem Ofen, beim Zünden und im Betrieb mit dem Display verglichen, stimmt |
 | Solltemperatur | plausibel, nicht direkt am Display verglichen |
 | Zustände Aus, Start, Zündung, Flamme erkannt, Betrieb, Brennschale reinigen, Endreinigung | beim Heizen und Ausschalten beobachtet, passen zum Displaytext |
@@ -16,7 +16,7 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 | Uhr stellen | am 30.12.2026 geprüft, Abweichung danach 0 Minuten |
 | Standby, Alarme | noch nicht beobachtet |
 | Statusmeldung an ein anderes Gerät (HTTP) | läuft im Betrieb, die Sperre der Dunstabzugshaube gab die Haube nach dem Ausschalten des Ofens frei |
-| Lochrasterplatine | gezeichnet, Verbindungen rechnerisch geprüft, noch nicht gelötet |
+| Lochrasterplatine | am 30.12.2026 gelötet und am Ofen geprüft (Lesen) |
 | Solltemperatur schreiben | am 29.12.2026 bei „Aus“ (Display stimmt) und am 30.12.2026 im Betrieb geprüft |
 | Leistungsstufe schreiben | am 29.12.2026 bei „Aus“ (Display stimmt) und am 30.12.2026 im Betrieb geprüft, der Ofen folgte von 2 auf 3 nach etwa einer Minute |
 | Einschalten | am 30.12.2026 geprüft, vom Startbefehl bis „Betrieb“ 12 Minuten |
@@ -40,7 +40,7 @@ Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leis
 - [Anschluss am Ofen](docs/anschluss.md): Belegung der Sub-D-Buchse, Messwerte
 - [Aufbau](docs/aufbau.md): Teile, Schaltung, Breadboard, Lochrasterplatine
 - [Protokoll](docs/protokoll.md): Speicheradressen und Zustände
-- `werkzeuge/`: Skripte, die die beiden Pläne zeichnen
+- `werkzeuge/`: Skripte, die die Pläne zeichnen
 
 ## Gut zu wissen
 
@@ -51,9 +51,8 @@ Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leis
 
 ## Nächste Schritte
 
-1. Platine löten, Gehäuse für den 3D-Druck
-2. Zustände beim Ausschalten beobachten
-3. Steuern in Stufen: Solltemperatur, Leistungsstufe, zuletzt Ein und Aus
+1. Gehäuse drucken und anpassen, Dateien in [gehaeuse/](gehaeuse/)
+2. Schalter „Ein/Aus“ in Home Assistant beim nächsten Heizen ausprobieren
 
 ## Quellen
 
