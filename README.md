@@ -59,3 +59,9 @@ Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leis
 - [fabrizioromanelli/Pellet-Stove-Control](https://github.com/fabrizioromanelli/Pellet-Stove-Control): N100-Anschluss und Speicheradressen
 - [eni23/micronova-controller](https://github.com/eni23/micronova-controller) und [r-hmn/micronova_stove_esphome](https://github.com/r-hmn/micronova_stove_esphome): Vorbilder für die Schaltung
 - [Handbuch der Aduro-P1-Serie](https://cdn.shopify.com/s/files/1/0951/9936/3397/files/Manual_Aduro_P1_series_DK-DE-UK-ES-IT.pdf?v=1770885945)
+
+## Lizenz
+
+Copyright (C) 2026 maddinthe
+
+Code, Pläne, Anleitung und Gehäusedateien stehen unter der [GNU General Public License, Version 3](LICENSE) (GPL-3.0-only), ohne jede Gewährleistung.

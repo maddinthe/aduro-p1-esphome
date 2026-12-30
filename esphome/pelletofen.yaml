@@ -1,3 +1,4 @@
+# Copyright (C) 2026 maddinthe, SPDX-License-Identifier: GPL-3.0-only
 # Aduro P1 (Steuerung Micronova N100) per ESP32 auslesen.
 # Liest im Takt (0x00 = RAM lesen, 0x20 = EEPROM lesen). Geschrieben wird nur auf
 # ausdrücklichen Aufruf einer Aktion, siehe globals und api.
