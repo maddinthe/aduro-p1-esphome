@@ -11,19 +11,19 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 | Verbindung zum Ofen | läuft auf dem Breadboard, in den geprüften Runden waren alle Antworten gültig |
 | Raumtemperatur, eingestellte Leistungsstufe, Rauchgastemperatur, Drehzahl, Displaytext | bei kaltem Ofen, beim Zünden und im Betrieb mit dem Display verglichen, stimmt |
 | Solltemperatur | plausibel, nicht direkt am Display verglichen |
-| Zustände Aus, Start, Zündung, Flamme erkannt, Betrieb, Endreinigung | beim Anheizen und Ausschalten beobachtet, passen zum Displaytext |
+| Zustände Aus, Start, Zündung, Flamme erkannt, Betrieb, Brennschale reinigen, Endreinigung | beim Heizen und Ausschalten beobachtet, passen zum Displaytext |
 | Aktuelle Leistungsstufe | plausibel: 1 beim Zünden, 2 im Betrieb bei eingestellter Stufe 2 |
-| Brennschale reinigen, Standby, Alarme | noch nicht beobachtet |
+| Standby, Alarme | noch nicht beobachtet |
 | Statusmeldung an ein anderes Gerät (HTTP) | läuft im Betrieb, die Sperre der Dunstabzugshaube gab die Haube nach dem Ausschalten des Ofens frei |
 | Lochrasterplatine | gezeichnet, Verbindungen rechnerisch geprüft, noch nicht gelötet |
 | Solltemperatur schreiben | am 29.12.2026 bei „Aus“ (Display stimmt) und am 30.12.2026 im Betrieb geprüft |
 | Leistungsstufe schreiben | am 29.12.2026 bei „Aus“ (Display stimmt) und am 30.12.2026 im Betrieb geprüft, der Ofen folgte von 2 auf 3 nach etwa einer Minute |
 | Einschalten | am 30.12.2026 geprüft, vom Startbefehl bis „Betrieb“ 12 Minuten |
-| Ausschalten | in der Konfiguration enthalten, am Ofen noch nicht getestet |
+| Ausschalten | am 30.12.2026 geprüft, der Ofen startet die Endreinigung |
 
 ## Entitäten
 
-Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leistungsstufe eingestellt, Leistungsstufe aktuell, Drehzahl Rauchgasgebläse. Dazu zwei Regler: „Solltemperatur einstellen“ (15 bis 25 °C) und „Leistungsstufe einstellen“ (1 bis 3). Sie wirken nur bei Status „Aus“ oder „Betrieb“ und zeigen immer den aus dem Ofen gelesenen Wert. Neue Werte kommen alle 20 Sekunden.
+Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leistungsstufe eingestellt, Leistungsstufe aktuell, Drehzahl Rauchgasgebläse. Dazu zwei Regler: „Solltemperatur einstellen“ (15 bis 25 °C) und „Leistungsstufe einstellen“ (1 bis 3). Sie wirken nur bei Status „Aus“ oder „Betrieb“ und zeigen immer den aus dem Ofen gelesenen Wert. Der Schalter „Ein/Aus“ startet den Ofen (nur bei „Aus“) oder löst die Endreinigung aus. Home Assistant gibt neue Schalter je nach Einstellung automatisch für Sprachassistenten frei, das sollte man hier abschalten. Neue Werte kommen alle 20 Sekunden.
 
 ## Loslegen
 

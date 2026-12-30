@@ -184,6 +184,19 @@ number:
     set_action:
       - lambda: id(leistung_neu) = (int) lroundf(x);
 
+# Schalter in Home Assistant. Der Zustand kommt aus dem gelesenen Status: an bei Start,
+# Zuendung, Betrieb usw., aus bei Aus und Endreinigung.
+switch:
+  - platform: template
+    id: ofen_schalter
+    name: Ein/Aus
+    icon: mdi:fire
+    restore_mode: DISABLED
+    turn_on_action:
+      - lambda: id(schalten_neu) = 1;
+    turn_off_action:
+      - lambda: id(schalten_neu) = 6;
+
 # Alle 20 s eine Runde: 7 Werte, dann der Displaytext (16 Zeichen) mindestens zweimal.
 # Sind beide Durchgaenge gleich, gilt der Text. Sonst wechselt der Ofen gerade zwischen
 # zwei Texten: Dann auf den Wechsel warten, sofort lesen, kontrollieren und beide
@@ -253,6 +266,7 @@ interval:
                            v >= (temp ? 15 : 1) && v <= (temp ? 25 : 3);
             if (!allowed) {
               ESP_LOGW("ofen", "%02X:%02X: %d nicht geschrieben (Status %d, bisher %d)", area, addr, v, st, before);
+              if (power && st >= 0) id(ofen_schalter).publish_state(st != 0 && st != 6);
               if (!power && before >= 0) (temp ? id(regler_soll) : id(regler_leistung))->publish_state(before);
             } else {
               uint8_t junk;
@@ -380,6 +394,7 @@ interval:
           if (val[0] >= 0) {
             no_status = 0;
             id(ofen_an_haube).execute(val[0]);
+            id(ofen_schalter).publish_state(val[0] != 0 && val[0] != 6);
             if (val[0] <= 10) id(ofen_status).publish_state(STATES[val[0]]);
             else id(ofen_status).publish_state("Unbekannt (" + std::to_string(val[0]) + ")");
           }

@@ -30,12 +30,14 @@
 | 2 | Zündung | PREHEATI(NG) WAIT, PELLET LOAD, FLAME WAIT |
 | 3 | Flamme erkannt | FIRE PRESENT |
 | 4 | Betrieb | WORK |
-| 5 | Brennschale reinigen | noch nicht beobachtet |
+| 5 | Brennschale reinigen | BURN POT CLEANING |
 | 6 | Endreinigung | FINAL CLEANING |
 | 7 | Standby | noch nicht beobachtet |
 | 8 bis 10 | Alarme | noch nicht beobachtet |
 
-Die Werte 5 und 7 bis 10 stammen von anderen Micronova-Öfen.
+Im Betrieb reinigt der Ofen alle 30 Minuten die Brennschale, Status 5 stand dabei jeweils höchstens 40 Sekunden an.
+
+Die Werte 7 bis 10 stammen von anderen Micronova-Öfen.
 
 Beim Ausschalten am 29.12.2026 folgte auf „Betrieb“ direkt die Endreinigung. Sie dauerte knapp 28 Minuten, das Gebläse lief dabei mit rund 2500 U/min. Danach stand der Ofen auf „Aus“. Die aktuelle Leistungsstufe blieb auch nach dem Ausschalten auf 2, sie sagt also nur im Betrieb etwas aus.
 
@@ -57,7 +59,7 @@ In Home Assistant gibt es dafür die Aktionen `esphome.pelletofen_solltemperatur
 
 ### Ein- und Ausschalten
 
-Das Einschalten ist seit dem 30.12.2026 geprüft, das Ausschalten noch nicht.
+Beides wurde am 30.12.2026 am Ofen geprüft.
 
 Geschaltet wird über RAM 0x21, wie im ESPHome-Baustein und bei [eni23](https://github.com/eni23/micronova-controller):
 
