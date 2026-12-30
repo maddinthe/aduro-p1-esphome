@@ -51,11 +51,13 @@ Der fertige Baustein lieferte am P1 Zeitüberschreitungen und falsche Prüfsumme
 
 Ein Schreibbefehl besteht aus vier Byte: Speicherbereich plus 0x80, Adresse, Wert, Prüfsumme (Summe der ersten drei Byte). Für die Solltemperatur 22 °C also `A0 7D 16 33`. Das Format stammt aus dem [Micronova-Baustein von ESPHome](https://github.com/esphome/esphome/tree/dev/esphome/components/micronova).
 
-Der P1 hat das Schreiben von Solltemperatur und Leistungsstufe am 29.12.2026 angenommen, zurückgelesener Wert und Display stimmten überein. Geprüft wurde nur bei ausgeschaltetem Ofen.
+Der P1 hat das Schreiben von Solltemperatur und Leistungsstufe am 29.12.2026 angenommen, zurückgelesener Wert und Display stimmten überein. Am 30.12.2026 klappte beides auch im Betrieb. Der Ofen übernahm Stufe 3 nach etwa einer Minute, dabei stieg die Drehzahl des Rauchgasgebläses von rund 1580 auf 1680 U/min.
 
 In Home Assistant gibt es dafür die Aktionen `esphome.pelletofen_solltemperatur_schreiben` (15 bis 25 °C) und `esphome.pelletofen_leistungsstufe_schreiben` (Stufe 1 bis 3). Beide schreiben nur bei Status „Aus“ oder „Betrieb“, nur bei geändertem Wert und ohne Wiederholung. Danach liest der ESP32 sofort zurück.
 
-### Ein- und Ausschalten (noch nicht getestet)
+### Ein- und Ausschalten
+
+Das Einschalten ist seit dem 30.12.2026 geprüft, das Ausschalten noch nicht.
 
 Geschaltet wird über RAM 0x21, wie im ESPHome-Baustein und bei [eni23](https://github.com/eni23/micronova-controller):
 
