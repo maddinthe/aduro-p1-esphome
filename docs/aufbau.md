@@ -48,4 +48,4 @@ Meldet das Protokoll `0 von 29 Antworten` mit jeweils `0 Byte`, fehlt auch das e
 
 ## Gehäuse
 
-Zweiteiliges Gehäuse zum Ankleben an die Ofenrückseite in [gehaeuse/](../gehaeuse/), 59,4 × 58,4 × 23 mm, ohne Stützen druckbar. Dazu 2 Schrauben M3x10 und 2 Einschmelzhülsen M3x5x5. Noch nicht gedruckt, Lage und Höhe des ESP32 stammen von Fotos.
+Zweiteiliges Gehäuse zum Ankleben an die Ofenrückseite in [gehaeuse/](../gehaeuse/), 59,4 × 58,4 × 23 mm, ohne Stützen druckbar. Dazu 2 Schrauben M3x10 und 2 Einschmelzhülsen M3x5x5. Am 30.12.2026 gedruckt, Platine und Deckel passen. Es lässt sich auch nur zugeschraubt verwenden, ohne es anzukleben.

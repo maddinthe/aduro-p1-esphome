@@ -17,6 +17,7 @@ Pelletofen Aduro P1 (Steuerung Micronova N100) über einen ESP32 mit ESPHome aus
 | Standby, Alarme | noch nicht beobachtet |
 | Statusmeldung an ein anderes Gerät (HTTP) | läuft im Betrieb, die Sperre der Dunstabzugshaube gab die Haube nach dem Ausschalten des Ofens frei |
 | Lochrasterplatine | am 30.12.2026 gelötet und am Ofen geprüft (Lesen) |
+| Gehäuse | gedruckt, passt, Dateien in [gehaeuse/](gehaeuse/) |
 | Solltemperatur schreiben | am 29.12.2026 bei „Aus“ (Display stimmt) und am 30.12.2026 im Betrieb geprüft |
 | Leistungsstufe schreiben | am 29.12.2026 bei „Aus“ (Display stimmt) und am 30.12.2026 im Betrieb geprüft, der Ofen folgte von 2 auf 3 nach etwa einer Minute |
 | Einschalten | am 30.12.2026 geprüft, vom Startbefehl bis „Betrieb“ 12 Minuten |
@@ -51,8 +52,7 @@ Status, Displaymeldung, Raumtemperatur, Rauchgastemperatur, Solltemperatur, Leis
 
 ## Nächste Schritte
 
-1. Gehäuse drucken und anpassen, Dateien in [gehaeuse/](gehaeuse/)
-2. Schalter „Ein/Aus“ in Home Assistant beim nächsten Heizen ausprobieren
+- Schalter „Ein/Aus“ in Home Assistant beim nächsten Heizen ausprobieren
 
 ## Quellen
 
