@@ -6,7 +6,7 @@ Gemessen an der Sub-D-Buchse hinten am Ofen, gegen Pin 7, WLAN-Modul abgezogen u
 |---|---|---|---|
 | 7 | Bezug | | Masse |
 | 8 | 5 V | 0,3 V | Daten (durch Antworten bestätigt) |
-| 1 | 5 V | nicht gemessen | 5 V, versorgt die Empfangsseite der Schaltung |
+| 1 | 5 V | fast 5 V | 5 V, versorgt die Empfangsseite der Schaltung |
 | 3 | 20 V | nicht gemessen | Versorgung, bleibt frei |
 | 5 | 5 V | 0,3 V | Signal, Funktion unbekannt, bleibt frei |
 | 6 | 0 V | | vermutlich Masse, bleibt frei |
