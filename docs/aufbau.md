@@ -33,6 +33,10 @@ Vorbilder verwenden einen dritten Optokoppler, der den Empfang während des Send
 
 ![Lochrasterplan](bilder/lochrasterplan.png)
 
+Die Lötseite oben gilt, wenn die Platine seitlich gewendet wird (Antenne bleibt oben, ESP32 dann links). Wer sie über die Oberkante wendet (Antenne unten, ESP32 rechts), nimmt diese Ansicht. Die Verdrahtung ist dieselbe:
+
+![Lochrasterplan, über die Oberkante gewendet](bilder/lochrasterplan-ueber-oberkante.png)
+
 - Optokoppler C sitzt um 180° gedreht, damit alle Ofenanschlüsse in Spalte A liegen.
 - Die Spalten B und C bleiben lötfrei, sie trennen Ofen- und ESP-Seite.
 - Die Pinreihenfolge mit dem Aufdruck des eigenen Boards vergleichen.
