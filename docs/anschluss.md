@@ -21,3 +21,7 @@ Der 4-polige Anschluss SERIAL im Ofen (Raster 2,54 mm) wird nicht benutzt. Ab de
 ## Kabel
 
 Rund 30 cm Telefon- oder Netzwerkkabel. Daten und Masse in ein Adernpaar, 5 V und Masse in das zweite. Das Buchsengehäuse nicht mit ESP-GND verbinden und nur bei ausgeschaltetem Ofen stecken.
+
+Ein altes USB-Kabel mit Datenadern reicht ebenfalls: Rot an Pin 5 (Platine A3), Schwarz und Weiß an Pin 8 (A11 und A12), Grün an Pin 7 (A15). Aderfarben vorher durchmessen, Schirm beidseitig isolieren.
+
+![Belegung des Sub-D-Steckers](bilder/sub-d-stecker.png)
